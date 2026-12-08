@@ -1,0 +1,67 @@
+# Dynamic Multi-Region Configuration
+# Add new countries/regions here without changing application code.
+
+regions:
+  - code: "US"
+    name: "United States"
+    currency: "USD"
+    currency_symbol: "$"
+    locale: "en-US"
+    url_slug: "en-us"
+    tax_name: "Sales Tax"
+    default_tax_rate: 0.00          # US SaaS prices are typically quoted tax-exclusive
+    prices_include_tax: false
+    proxy_country: "us"
+    pricing_rule:
+      strategy: "undercut_lowest"
+      undercut_pct: 0.03            # Undercut lowest competitor by 3%
+      min_margin_pct: 0.15          # Never go below 15% gross margin
+      competitive_band_pct: 0.03    # Within +/-3% of market avg = Competitive
+
+  - code: "IN"
+    name: "India"
+    currency: "INR"
+    currency_symbol: "₹"
+    locale: "en-IN"
+    url_slug: "en-in"
+    tax_name: "GST"
+    default_tax_rate: 0.18          # 18% GST in India
+    prices_include_tax: false       # Normalize to tax-exclusive for B2B SaaS comparison
+    proxy_country: "in"
+    pricing_rule:
+      strategy: "undercut_lowest"
+      undercut_pct: 0.05            # More price-sensitive market: undercut by 5%
+      min_margin_pct: 0.12
+      competitive_band_pct: 0.04
+
+  - code: "AE"
+    name: "United Arab Emirates"
+    currency: "AED"
+    currency_symbol: "AED "
+    locale: "en-AE"
+    url_slug: "en-ae"
+    tax_name: "VAT"
+    default_tax_rate: 0.05          # 5% UAE VAT
+    prices_include_tax: true        # Many UAE listings show VAT-inclusive pricing
+    proxy_country: "ae"
+    pricing_rule:
+      strategy: "undercut_lowest"
+      undercut_pct: 0.025           # Undercut lowest competitor by 2.5%
+      min_margin_pct: 0.18
+      competitive_band_pct: 0.03
+
+  - code: "GB"
+    name: "United Kingdom"
+    currency: "GBP"
+    currency_symbol: "£"
+    locale: "en-GB"
+    url_slug: "en-gb"
+    tax_name: "VAT"
+    default_tax_rate: 0.20
+    prices_include_tax: false
+    proxy_country: "gb"
+    pricing_rule:
+      strategy: "match_market_avg"
+      undercut_pct: 0.02
+      min_margin_pct: 0.16
+      competitive_band_pct: 0.03

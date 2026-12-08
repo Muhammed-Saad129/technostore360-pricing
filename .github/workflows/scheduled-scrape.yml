@@ -1,0 +1,38 @@
+name: Scheduled Multi-Region Price Sync
+
+on:
+  schedule:
+    # Runs every 6 hours UTC
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      region:
+        description: "Region code to refresh (e.g. US, IN, AE, or ALL)"
+        required: false
+        default: "ALL"
+
+jobs:
+  sync-prices:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install backend dependencies & Playwright
+        run: |
+          pip install -r backend/requirements.txt
+          playwright install chromium
+
+      - name: Run Multi-Region Scrape & Pricing Engine
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          FX_API_KEY: ${{ secrets.FX_API_KEY }}
+          GEO_PROXY_URL_TEMPLATE: ${{ secrets.GEO_PROXY_URL_TEMPLATE }}
+        run: |
+          cd backend
+          python -c "import asyncio; from app.scraper.runner import run_region_pipeline; asyncio.run(run_region_pipeline(region_code='${{ github.event.inputs.region || 'ALL' }}', live_scrape=True))"
