@@ -1,7 +1,7 @@
 import asyncio
 import logging
 import re
-from typing import Dict, List
+from typing import Any, Dict, List
 
 from app.config import RegionConfig
 from app.scraper.base import BaseGeoScraper, ScrapedListing
@@ -15,7 +15,7 @@ TECHNOSTORE_REGION_PARAM = {
     "GB": "UK",
 }
 
-TECHNOSTORE_CATALOG = [
+TECHNOSTORE_CATALOG: List[Dict[str, Any]] = [
     {
         "sku": "MS-M365-BUS-BASIC",
         "product_name": "Microsoft 365 Business Basic",
@@ -157,7 +157,10 @@ class TechnoStoreScraper(BaseGeoScraper):
                 )
 
         if raw_price is None or raw_price <= 0:
-            raw_price = item["fallback_price_by_region"].get(region.code, 15.0)
+            fallback_prices: Dict[str, float] = item["fallback_price_by_region"]
+            final_price: float = float(fallback_prices.get(region.code, 15.0))
+        else:
+            final_price = float(raw_price)
 
         return ScrapedListing(
             product_sku=item["sku"],
@@ -169,7 +172,7 @@ class TechnoStoreScraper(BaseGeoScraper):
             source_name="TechnoStore360",
             source_type="technostore",
             source_url=url,
-            raw_price=raw_price,
+            raw_price=final_price,
             raw_currency=region.currency,
             billing_cycle="monthly",
             includes_tax=region.prices_include_tax,
@@ -186,5 +189,6 @@ class TechnoStoreScraper(BaseGeoScraper):
     def get_wholesale_cost(sku: str, region_code: str) -> float:
         for item in TECHNOSTORE_CATALOG:
             if item["sku"] == sku:
-                return float(item["wholesale_cost_by_region"].get(region_code, 10.0))
+                costs: Dict[str, float] = item["wholesale_cost_by_region"]
+                return float(costs.get(region_code, 10.0))
         return 10.0
